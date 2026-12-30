@@ -7,6 +7,10 @@ import com.hnkharade.distributed_lovable.account_service.service.UserService;
 import com.hnkharade.distributed_lovable.common_lib.error.ResourceNotFoundException;
 import com.hnkharade.distributed_lovable.common_lib.security.JwtUserPrincipal;
 import lombok.RequiredArgsConstructor;
+import com.hnkharade.distributed_lovable.account_service.mapper.UserMapper;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -19,10 +23,14 @@ import java.util.ArrayList;
 public class UserServiceImpl implements UserService, UserDetailsService {
 
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
     @Override
-    public UserProfileResponse getProfile(Long userId) {
-        return null;
+    public UserProfileResponse getProfile() {
+        Long userId = getCurrentUserId();
+
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User", userId.toString()));
+        return userMapper.toUserProfileResponse(user);
     }
 
     @Override
@@ -37,5 +45,14 @@ public class UserServiceImpl implements UserService, UserDetailsService {
                 user.getPassword(),
                 new ArrayList<>()
         );
+    }
+
+    public Long getCurrentUserId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof JwtUserPrincipal)) {
+            throw new AuthenticationCredentialsNotFoundException("No JWT Found");
+        }
+
+        return ((JwtUserPrincipal) authentication.getPrincipal()).userId();
     }
 }

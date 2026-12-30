@@ -16,5 +16,7 @@ public interface UserMapper {
     @Mapping(source = "userId", target = "id")
     UserProfileResponse toUserProfileResponse(JwtUserPrincipal user);
 
+    UserProfileResponse toUserProfileResponse(User user);
+
     UserDto toUserDto(User user);
 }
