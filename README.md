@@ -404,13 +404,3 @@ kubectl apply -f k8s\policy.yml
 ```
 
 Preview deployment assumptions to review before using in another environment: the namespace `lovable-local`, the proxy port `8090`, the preview domain pattern `project-<id>.app.domain.com`, and the `lovable-proxy:latest` image are currently hardcoded in `KubernetesDeploymentServiceImpl` / `lovable-proxy.yml`.
-
-## Future Enhancements
-
-No formal product roadmap is tracked in this repository. The following are **observed gaps rather than committed plans**, listed to clarify what is not yet implemented:
-
-- `GET /auth/me` needs to resolve the authenticated user ID instead of the hardcoded `1L` placeholder; `UserServiceImpl.getProfile` needs a real implementation.
-- Spring Cloud Gateway routes, `server.servlet.context-path` values, and public-route lists are maintained outside this repository; no route definitions exist here.
-- The `@SpringBootTest` suites are stubs; automated unit and integration coverage is not yet present.
-- Hardcoded local credentials in Docker Compose and Kubernetes manifests should be externalized to secret management, and the preview domain/proxy port should be configurable.
-- `intelligence-service` declares a compile dependency on `account-service` that is not used by any source file.
